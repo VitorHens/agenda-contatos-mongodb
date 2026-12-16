@@ -25,7 +25,9 @@ while True:
         if email is None: continue
         telefone = input('Telefone: ').strip()
         empresa = input('Empresa (opcional): ').strip()
-        if not all([nome, email, telefone]): continue
+        if not nome or not telefone:
+            print('Preencha o nome e o telefone.')
+            continue
         try:
             contatos.insert_one({'nome': nome, 'email': email,
                                  'telefone': telefone, 'empresa': empresa})
@@ -47,13 +49,23 @@ while True:
         email = validar_email(input('E-mail do contato: ').strip())
         if email is None: continue
         telefone = input('Novo telefone: ').strip()
+        if not telefone:
+            print('Informe o novo telefone.')
+            continue
         if telefone:
             r = contatos.update_one({'email': email}, {'$set': {'telefone': telefone}})
-            print('Atualizado!' if r.matched_count else 'Contato não encontrado.')
+            print('Atualizado!' if r.modified_count else ('Telefone já cadastrado neste contato.' if r.matched_count else 'Contato não encontrado.'))
     elif op == '4':
         email = validar_email(input('E-mail: ').strip())
         if email is None: continue
-        r = contatos.delete_one({'email': email})
+        contato = contatos.find_one({'email': email}, {'nome': 1})
+        if not contato:
+            print('Contato não encontrado.')
+            continue
+        if input(f"Excluir {contato['nome']} ({email})? [s/N] ").strip().lower() != 's':
+            print('Exclusão cancelada.')
+            continue
+        r = contatos.delete_one({'_id': contato['_id'], 'email': email})
         print('Excluído!' if r.deleted_count else 'Contato não encontrado.')
     elif op == '0':
         break
