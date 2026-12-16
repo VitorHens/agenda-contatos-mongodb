@@ -52,9 +52,13 @@ while True:
         if not telefone:
             print('Informe o novo telefone.')
             continue
-        if telefone:
-            r = contatos.update_one({'email': email}, {'$set': {'telefone': telefone}})
-            print('Atualizado!' if r.modified_count else ('Telefone já cadastrado neste contato.' if r.matched_count else 'Contato não encontrado.'))
+        r = contatos.update_one({'email': email}, {'$set': {'telefone': telefone}})
+        if not r.matched_count:
+            print('Contato não encontrado.')
+        elif not r.modified_count:
+            print('Telefone já cadastrado neste contato.')
+        else:
+            print('Atualizado!')
     elif op == '4':
         email = validar_email(input('E-mail: ').strip())
         if email is None: continue
